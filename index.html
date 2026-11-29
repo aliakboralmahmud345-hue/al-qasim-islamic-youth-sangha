@@ -214,9 +214,9 @@ function msg(text){
  document.getElementById("loginMessage").textContent=text;
 }
 
-async function checkAdmin(){
- const {data:{user}} = await db.auth.getUser();
+async function checkAdmin(user = null){
  isAdmin = !!user && user.id === ADMIN_ID;
+
  document.getElementById("loginSection").classList.toggle("hidden",isAdmin);
  document.getElementById("adminPanel").classList.toggle("hidden",!isAdmin);
  document.getElementById("actionHead").textContent=isAdmin?"কাজ":"";
@@ -288,14 +288,22 @@ function esc(value){
 async function login(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- const {error}=await db.auth.signInWithPassword({email,password});
- if(error){msg("লগইন হয়নি: "+error.message);return;}
- await checkAdmin();
+
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+
+ if(error){
+  msg("লগইন হয়নি: "+error.message);
+  return;
+ }
+
+ await checkAdmin(data.user);
+
  if(!isAdmin){
   await db.auth.signOut();
   msg("এই অ্যাকাউন্টটি অ্যাডমিন নয়।");
   return;
  }
+
  msg("সফলভাবে লগইন হয়েছে।");
  await loadData();
 }
@@ -401,13 +409,10 @@ async function deleteDue(id){
 }
 
 db.auth.onAuthStateChange((event, session)=>{
- if(event === "PASSWORD_RECOVERY"){
-  showPasswordReset();
-  return;
- }
- if(["SIGNED_IN","INITIAL_SESSION","SIGNED_OUT","TOKEN_REFRESHED"].includes(event)){
-  Promise.resolve().then(async()=>{await checkAdmin(); await loadData();});
- }
+  if(event==="SIGNED_IN" || event==="INITIAL_SESSION" || event==="SIGNED_OUT" || event==="TOKEN_REFRESHED"){
+    checkAdmin(session?.user || null);
+    loadData();
+  }
 });
 
 db.channel("accounting-updates")
@@ -425,9 +430,10 @@ document.getElementById("dueYear").value=new Date().getFullYear();
  if(session && hash.get("type") === "recovery"){
   await showPasswordReset();
  }else{
-  await checkAdmin();
-  await loadData();
- }
+  (async()=>{
+ const {data:{session}}=await db.auth.getSession();
+ await checkAdmin(session?.user || null);
+ await loadData();
 })();
 </script>
 </body>
