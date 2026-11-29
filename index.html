@@ -158,7 +158,7 @@ const SUPABASE_KEY="sb_publishable_dXTv-YdjAJJJdwVWSiA8sw_suRhbi83";
 const ADMIN_ID="1392f3f7-63cf-47f6-9150-f24c8c7df49d";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let isAdmin=false,transactions=[],members=[],dues=[];
+let isAdmin = true,transactions=[],members=[],dues=[];
 const $=id=>document.getElementById(id);
 const money=n=>"৳ "+Number(n||0).toLocaleString("bn-BD");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -187,10 +187,10 @@ async function forgotPassword(){
 }
 
 async function checkSession(user){
- isAdmin=!!user&&user.id===ADMIN_ID;
- $("loginSection").classList.toggle("hidden",isAdmin);
- $("app").classList.toggle("hidden",!isAdmin);
- if(isAdmin)await loadData();
+ isAdmin = true;
+ $("loginSection").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ await loadData();
 }
 
 async function loadData(){
@@ -324,20 +324,16 @@ async function logout(){
  $("app").classList.add("hidden");
  $("loginSection").classList.remove("hidden");
 }
-
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_IN"||event==="INITIAL_SESSION"||event==="SIGNED_OUT"||event==="TOKEN_REFRESHED"){
-  setTimeout(()=>checkSession(session?.user||null),0);
- }
-});
-
 $("date").value=new Date().toISOString().slice(0,10);
 $("joinDate").value=new Date().toISOString().slice(0,10);
 $("dueYear").value=new Date().getFullYear();
 
 (async()=>{
  const {data:{session}}=await db.auth.getSession();
- await checkSession(session?.user||null);
+isAdmin = true;
+$("loginSection").classList.add("hidden");
+$("app").classList.remove("hidden");
+await loadData();
 })();
 </script>
 </body>
