@@ -3,72 +3,44 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>আল ক্বাসিম ইসলামি যুব সংঘ</title>
-
 <link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet">
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:'Kalpurush',sans-serif;
- background:#f3f6f4;
- color:#18352b;
-}
-header{
- background:#075b43;
- color:white;
- text-align:center;
- padding:25px 12px;
-}
-header h1{margin:0;font-size:30px}
-header p{margin:5px}
-.container{max-width:1100px;margin:20px auto;padding:12px}
-.cards{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
- gap:14px;
-}
-.card{
- background:white;padding:20px;border-radius:12px;
- box-shadow:0 2px 8px #0001;
-}
-.card h3{margin:0 0 10px;font-size:19px}
-.amount{font-size:27px;font-weight:bold;color:#08734e}
-section{
- background:white;margin-top:20px;padding:18px;
- border-radius:12px;
- box-shadow:0 2px 8px #0001;
-}
+body{margin:0;background:#f2f6f3;color:#18352b;font-family:Kalpurush,sans-serif;font-size:18px}
+header{background:#075b43;color:white;text-align:center;padding:22px}
+header h1{margin:0;font-size:32px}
+.container{max-width:1150px;margin:20px auto;padding:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.card,section{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 8px #0001;margin-bottom:16px}
+.card h3{margin:0 0 8px}
+.amount{font-size:27px;color:#08734e;font-weight:bold}
 h2{color:#075b43;margin-top:0}
-input,select,button{
- font-family:'Kalpurush',sans-serif;
- font-size:17px;padding:10px;margin:5px 0;
- border-radius:7px;border:1px solid #ccc;
-}
-input,select{width:100%}
-button{
- background:#08734e;color:white;border:0;
- cursor:pointer;padding:10px 18px;
-}
+input,select,textarea,button{font-family:Kalpurush,sans-serif;font-size:18px;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:7px}
+input,select,textarea{width:100%}
+button{background:#08734e;color:white;border:0;cursor:pointer;padding:10px 18px}
 button:hover{background:#064b36}
-.danger{background:#bd3030}
+.danger{background:#b52d2d}
 .secondary{background:#53645c}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:550px}
 th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 th{background:#e7f2ec}
-.tablewrap{overflow-x:auto}
 .hidden{display:none}
-.message{padding:10px;border-radius:7px;margin:8px 0}
-footer{text-align:center;padding:25px;color:#666}
+.note{background:#fff5d9;padding:12px;border-radius:8px}
+footer{text-align:center;padding:20px}
+@media print{
+ header{background:white;color:black}
+ button,.no-print,#loginSection,#adminPanel{display:none!important}
+ body{background:white}
+ section,.card{box-shadow:none;border:1px solid #ddd}
+}
 </style>
 </head>
-
 <body>
-
 <header>
 <h1>আল ক্বাসিম ইসলামি যুব সংঘ</h1>
 <p>সংগঠনের আয়-ব্যয় ও সদস্যদের হিসাব</p>
@@ -76,99 +48,52 @@ footer{text-align:center;padding:25px;color:#666}
 
 <div class="container">
 
-<div class="cards">
- <div class="card">
-  <h3>মোট জমা</h3>
-  <div class="amount" id="income">৳ ০</div>
- </div>
- <div class="card">
-  <h3>মোট খরচ</h3>
-  <div class="amount" id="expense">৳ ০</div>
- </div>
- <div class="card">
-  <h3>অবশিষ্ট টাকা</h3>
-  <div class="amount" id="balance">৳ ০</div>
- </div>
- <div class="card">
-  <h3>মোট সদস্য</h3>
-  <div class="amount" id="memberCount">০</div>
- </div>
-</div>
-
-<section>
-<h2>আয়ের ও ব্যয়ের হিসাব</h2>
-<div class="tablewrap">
-<table>
-<thead>
-<tr><th>তারিখ</th><th>বিবরণ</th><th>ধরন</th><th>টাকা</th><th id="actionHead"></th></tr>
-</thead>
-<tbody id="transactionList"></tbody>
-</table>
-</div>
-</section>
-
-<section>
-<h2>সদস্যদের তালিকা</h2>
-<div class="tablewrap">
-<table>
-<thead><tr><th>নাম</th><th>যোগদানের তারিখ</th><th id="memberActionHead"></th></tr></thead>
-<tbody id="memberList"></tbody>
-</table>
-</div>
-</section>
-
-<section>
-<h2>মাসিক চাঁদার হিসাব</h2>
-<div class="tablewrap">
-<table>
-<thead>
-<tr><th>সদস্য</th><th>মাস</th><th>বছর</th><th>টাকা</th><th>অবস্থা</th><th id="duesActionHead"></th></tr>
-</thead>
-<tbody id="duesList"></tbody>
-</table>
-</div>
-</section>
-
-<section id="loginSection">
+<div id="loginSection" class="card">
 <h2>অ্যাডমিন লগইন</h2>
-<div id="loginMessage"></div>
-<input type="email" id="email" placeholder="আপনার ইমেইল">
-<input type="password" id="password" placeholder="পাসওয়ার্ড">
+<p>শুধু অনুমোদিত অ্যাডমিন হিসাব দেখতে ও সম্পাদনা করতে পারবেন।</p>
+<input id="email" type="email" placeholder="অ্যাডমিন ইমেইল">
+<input id="password" type="password" placeholder="পাসওয়ার্ড">
 <button onclick="login()">লগইন</button>
 <button class="secondary" onclick="forgotPassword()">পাসওয়ার্ড ভুলে গেছেন?</button>
-</section>
+<p id="loginMessage"></p>
+</div>
 
-<section id="resetSection" class="hidden">
-<h2>নতুন পাসওয়ার্ড সেট করুন</h2>
-<div id="resetMessage"></div>
-<input type="password" id="newPassword" minlength="8" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)">
-<input type="password" id="confirmPassword" minlength="8" placeholder="আবার নতুন পাসওয়ার্ড লিখুন">
-<button onclick="updatePassword()">পাসওয়ার্ড পরিবর্তন করুন</button>
-</section>
+<div id="app" class="hidden">
+<div class="cards">
+<div class="card"><h3>মোট জমা</h3><div class="amount" id="income">৳ ০</div></div>
+<div class="card"><h3>মোট খরচ</h3><div class="amount" id="expense">৳ ০</div></div>
+<div class="card"><h3>অবশিষ্ট টাকা</h3><div class="amount" id="balance">৳ ০</div></div>
+<div class="card"><h3>মোট সদস্য</h3><div class="amount" id="memberCount">০</div></div>
+</div>
 
-<section id="adminPanel" class="hidden">
-<h2>অ্যাডমিন প্যানেল</h2>
-<p id="adminStatus">আপনি অ্যাডমিন হিসেবে লগইন করেছেন।</p>
+<div class="no-print">
+<section id="adminPanel">
+<h2>নতুন সদস্য যোগ করুন</h2>
+<div class="grid">
+<input id="memberName" placeholder="সদস্যের নাম">
+<input id="fatherName" placeholder="পিতার নাম">
+<input id="phone" placeholder="মোবাইল নম্বর">
+<input id="address" placeholder="ঠিকানা">
+<input id="joinDate" type="date">
+</div>
+<button onclick="addMember()">সদস্য যোগ করুন</button>
 
-<h3>নতুন আয় বা খরচ যোগ করুন</h3>
+<hr>
+<h2>নতুন জমা বা খরচ যোগ করুন</h2>
+<div class="grid">
 <select id="type">
 <option value="income">জমা / আয়</option>
 <option value="expense">খরচ</option>
 </select>
-<input id="description" placeholder="বিবরণ">
+<input id="description" placeholder="খাত / বিবরণ">
 <input id="amount" type="number" min="0.01" step="0.01" placeholder="টাকার পরিমাণ">
 <input id="date" type="date">
+</div>
 <button onclick="addTransaction()">হিসাব যোগ করুন</button>
 
 <hr>
-
-<h3>নতুন সদস্য যোগ করুন</h3>
-<input id="memberName" placeholder="সদস্যের নাম">
-<button onclick="addMember()">সদস্য যোগ করুন</button>
-
-<hr>
-
-<h3>মাসিক চাঁদা যোগ করুন</h3>
+<h2>মাসিক চাঁদা যোগ করুন</h2>
+<div class="grid">
 <select id="dueMember"></select>
 <select id="dueMonth">
 <option value="1">জানুয়ারি</option><option value="2">ফেব্রুয়ারি</option>
@@ -179,63 +104,105 @@ footer{text-align:center;padding:25px;color:#666}
 <option value="11">নভেম্বর</option><option value="12">ডিসেম্বর</option>
 </select>
 <input id="dueYear" type="number" placeholder="বছর">
-<input id="dueAmount" type="number" min="0" step="0.01" placeholder="চাঁদার পরিমাণ">
-<select id="duePaid">
-<option value="true">জমা হয়েছে</option>
-<option value="false">জমা হয়নি</option>
-</select>
+<input id="dueAmount" type="number" min="0" placeholder="চাঁদার পরিমাণ">
+</div>
+<select id="duePaid"><option value="true">জমা হয়েছে</option><option value="false">জমা হয়নি</option></select>
 <button onclick="addDue()">চাঁদার হিসাব যোগ করুন</button>
-
-<hr>
-<button class="danger" onclick="logout()">লগআউট</button>
 </section>
-
 </div>
 
-<footer>
-© আল ক্বাসিম ইসলামি যুব সংঘ
-</footer>
+<section>
+<h2>আয়-ব্যয়ের হিসাব</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>তারিখ</th><th>বিবরণ</th><th>ধরন</th><th>টাকা</th><th class="no-print">কাজ</th></tr></thead>
+<tbody id="transactionList"></tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>সদস্যদের তালিকা</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>নাম</th><th>পিতার নাম</th><th>মোবাইল</th><th>ঠিকানা</th><th>যোগদানের তারিখ</th><th class="no-print">কাজ</th></tr></thead>
+<tbody id="memberList"></tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>মাসিক চাঁদার হিসাব</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>সদস্য</th><th>মাস</th><th>বছর</th><th>টাকা</th><th>অবস্থা</th><th class="no-print">কাজ</th></tr></thead>
+<tbody id="duesList"></tbody>
+</table>
+</div>
+</section>
+
+<section class="no-print">
+<button onclick="window.print()">PDF তৈরি / প্রিন্ট করুন</button>
+<button class="secondary" onclick="loadData()">হিসাব রিফ্রেশ</button>
+<button class="danger" onclick="logout()">লগআউট</button>
+<p class="note">PDF তৈরি করতে প্রিন্ট বাটনে চাপ দিন। এরপর প্রিন্ট সেটিংসে “Save as PDF” নির্বাচন করুন।</p>
+</section>
+</div>
+</div>
+
+<footer>© আল ক্বাসিম ইসলামি যুব সংঘ</footer>
 
 <script>
-const SUPABASE_URL = "https://cikokyraqgvwvppxiyyd.supabase.co";
-const SUPABASE_KEY = "sb_publishable_dXTv-YdjAJJJdwVWSiA8sw_suRhbi83";
-const ADMIN_ID = "1392f3f7-63cf-47f6-9150-f24c8c7df49d";
+const SUPABASE_URL="https://cikokyraqgvwvppxiyyd.supabase.co";
+const SUPABASE_KEY="sb_publishable_dXTv-YdjAJJJdwVWSiA8sw_suRhbi83";
+const ADMIN_ID="1392f3f7-63cf-47f6-9150-f24c8c7df49d";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let isAdmin=false,transactions=[],members=[],dues=[];
+const $=id=>document.getElementById(id);
+const money=n=>"৳ "+Number(n||0).toLocaleString("bn-BD");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const months=["","জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
 
-let isAdmin = false;
-let transactions = [];
-let members = [];
-let dues = [];
-
-const money = n => "৳ " + Number(n||0).toLocaleString("bn-BD");
-
-function msg(text){
- document.getElementById("loginMessage").textContent=text;
+async function login(){
+ const {data,error}=await db.auth.signInWithPassword({
+  email:$("email").value.trim(),password:$("password").value
+ });
+ if(error){$("loginMessage").textContent="লগইন হয়নি: "+error.message;return;}
+ if(data.user.id!==ADMIN_ID){
+  await db.auth.signOut();
+  $("loginMessage").textContent="এই অ্যাকাউন্ট অ্যাডমিন নয়।";
+  return;
+ }
+ await checkSession(data.user);
 }
 
-async function checkAdmin(user = null){
- isAdmin = !!user && user.id === ADMIN_ID;
+async function forgotPassword(){
+ const email=$("email").value.trim();
+ if(!email){alert("আগে ইমেইল লিখুন");return;}
+ const {error}=await db.auth.resetPasswordForEmail(email,{
+  redirectTo:"https://aliakbor345-hue.github.io/al-qasim-islamic-youth-sangha/"
+ });
+ alert(error?error.message:"পাসওয়ার্ড পরিবর্তনের লিংক পাঠানো হয়েছে।");
+}
 
- document.getElementById("loginSection").classList.toggle("hidden",isAdmin);
- document.getElementById("adminPanel").classList.toggle("hidden",!isAdmin);
- document.getElementById("actionHead").textContent=isAdmin?"কাজ":"";
- document.getElementById("memberActionHead").textContent=isAdmin?"কাজ":"";
- document.getElementById("duesActionHead").textContent=isAdmin?"কাজ":"";
+async function checkSession(user){
+ isAdmin=!!user&&user.id===ADMIN_ID;
+ $("loginSection").classList.toggle("hidden",isAdmin);
+ $("app").classList.toggle("hidden",!isAdmin);
+ if(isAdmin)await loadData();
 }
 
 async function loadData(){
- const [t,m,d] = await Promise.all([
+ if(!isAdmin)return;
+ const [t,m,d]=await Promise.all([
   db.from("transactions").select("*").order("transaction_date",{ascending:false}),
   db.from("members").select("*").order("id"),
-  db.from("monthly_dues").select("*, members(name)").order("year",{ascending:false})
+  db.from("monthly_dues").select("*,members(name)").order("year",{ascending:false})
  ]);
-
- if(t.error || m.error || d.error){
-  msg("হিসাব লোড করা যায়নি। Supabase-এর নীতিমালা পরীক্ষা করুন।");
-  return;
+ if(t.error||m.error||d.error){
+  alert("তথ্য লোড হয়নি: "+(t.error||m.error||d.error).message);return;
  }
-
  transactions=t.data||[];
  members=m.data||[];
  dues=d.data||[];
@@ -245,195 +212,132 @@ async function loadData(){
 function render(){
  let income=0,expense=0;
  transactions.forEach(x=>{
-  if(x.transaction_type==="income") income+=Number(x.amount);
+  if(x.transaction_type==="income")income+=Number(x.amount);
   else expense+=Number(x.amount);
  });
- document.getElementById("income").textContent=money(income);
- document.getElementById("expense").textContent=money(expense);
- document.getElementById("balance").textContent=money(income-expense);
- document.getElementById("memberCount").textContent=members.length.toLocaleString("bn-BD");
+ $("income").textContent=money(income);
+ $("expense").textContent=money(expense);
+ $("balance").textContent=money(income-expense);
+ $("memberCount").textContent=members.length.toLocaleString("bn-BD");
 
- document.getElementById("transactionList").innerHTML=transactions.map(x=>`
+ $("transactionList").innerHTML=transactions.map(x=>`
  <tr>
- <td>${esc(x.transaction_date)}</td>
- <td>${esc(x.description)}</td>
+ <td>${esc(x.transaction_date)}</td><td>${esc(x.description)}</td>
  <td>${x.transaction_type==="income"?"জমা":"খরচ"}</td>
  <td>${money(x.amount)}</td>
- <td>${isAdmin?`<button class="danger" onclick="deleteTransaction(${x.id})">মুছুন</button>`:""}</td>
- </tr>`).join("") || '<tr><td colspan="5">এখনো কোনো হিসাব নেই</td></tr>';
+ <td class="no-print"><button class="danger" onclick="deleteTransaction(${x.id})">মুছুন</button></td>
+ </tr>`).join("")||"<tr><td colspan='5'>কোনো হিসাব নেই</td></tr>";
 
- document.getElementById("memberList").innerHTML=members.map(x=>`
- <tr><td>${esc(x.name)}</td><td>${esc((x.created_at||"").slice(0,10))}</td>
- <td>${isAdmin?`<button class="danger" onclick="deleteMember(${x.id})">মুছুন</button>`:""}</td></tr>
- `).join("") || '<tr><td colspan="3">এখনো সদস্য যোগ করা হয়নি</td></tr>';
+ $("memberList").innerHTML=members.map(x=>`
+ <tr><td>${esc(x.name)}</td><td>${esc(x.father_name)}</td>
+ <td>${esc(x.phone)}</td><td>${esc(x.address)}</td>
+ <td>${esc(x.join_date||"")}</td>
+ <td class="no-print"><button class="secondary" onclick="editMember(${x.id})">সম্পাদনা</button>
+ <button class="danger" onclick="deleteMember(${x.id})">মুছুন</button></td></tr>
+ `).join("")||"<tr><td colspan='6'>কোনো সদস্য নেই</td></tr>";
 
- document.getElementById("dueMember").innerHTML=members.map(x=>
+ $("dueMember").innerHTML=members.map(x=>
  `<option value="${x.id}">${esc(x.name)}</option>`).join("");
 
- document.getElementById("duesList").innerHTML=dues.map(x=>`
- <tr><td>${esc(x.members?.name||"")}</td>
- <td>${Number(x.month).toLocaleString("bn-BD")}</td>
- <td>${Number(x.year).toLocaleString("bn-BD")}</td>
- <td>${money(x.amount)}</td><td>${x.paid?"জমা হয়েছে":"জমা হয়নি"}</td>
- <td>${isAdmin?`<button class="danger" onclick="deleteDue(${x.id})">মুছুন</button>`:""}</td>
- </tr>`).join("") || '<tr><td colspan="6">চাঁদার হিসাব নেই</td></tr>';
-}
-
-function esc(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- })[c]);
-}
-
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
-
- const {data,error}=await db.auth.signInWithPassword({email,password});
-
- if(error){
-  msg("লগইন হয়নি: "+error.message);
-  return;
- }
-
- await checkAdmin(data.user);
-
- if(!isAdmin){
-  await db.auth.signOut();
-  msg("এই অ্যাকাউন্টটি অ্যাডমিন নয়।");
-  return;
- }
-
- msg("সফলভাবে লগইন হয়েছে।");
- await loadData();
-}
-
-async function logout(){
- await db.auth.signOut();
- await checkAdmin();
- render();
-}
-
-async function forgotPassword(){
- const email=document.getElementById("email").value.trim();
- if(!email){msg("আগে আপনার ইমেইল লিখুন।");return;}
- const redirectUrl = "https://aliakbor345-hue.github.io/al-qasim-islamic-youth-sangha/";
- const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:redirectUrl});
- msg(error ? "ইমেইল পাঠানো যায়নি: " + error.message :
-     "পাসওয়ার্ড পরিবর্তনের লিংক পাঠানো হয়েছে। Inbox ও Spam দেখুন।");
-}
-
-async function showPasswordReset(){
- document.getElementById("loginSection").classList.add("hidden");
- document.getElementById("adminPanel").classList.add("hidden");
- document.getElementById("resetSection").classList.remove("hidden");
-}
-
-async function updatePassword(){
- const password=document.getElementById("newPassword").value;
- const confirmPassword=document.getElementById("confirmPassword").value;
- const resetMessage=document.getElementById("resetMessage");
- if(password.length < 8){resetMessage.textContent="পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।";return;}
- if(password !== confirmPassword){resetMessage.textContent="দুটি পাসওয়ার্ড মিলছে না।";return;}
- const {data:{user}, error:userError}=await db.auth.getUser();
- if(userError || !user){resetMessage.textContent="রিসেট লিংকটি মেয়াদোত্তীর্ণ বা অবৈধ। আবার নতুন লিংক নিন।";return;}
- const {error}=await db.auth.updateUser({password});
- if(error){resetMessage.textContent="পাসওয়ার্ড পরিবর্তন হয়নি: " + error.message;return;}
- resetMessage.textContent="পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।";
- document.getElementById("newPassword").value="";
- document.getElementById("confirmPassword").value="";
- await db.auth.signOut();
- document.getElementById("resetSection").classList.add("hidden");
- document.getElementById("loginSection").classList.remove("hidden");
-}
-
-async function addTransaction(){
- if(!isAdmin)return;
- const description=document.getElementById("description").value.trim();
- const amount=Number(document.getElementById("amount").value);
- const transaction_date=document.getElementById("date").value;
- if(!description||amount<=0||!transaction_date){alert("সব তথ্য সঠিকভাবে দিন।");return;}
- const {error}=await db.from("transactions").insert({
-  transaction_type:document.getElementById("type").value,
-  description,amount,transaction_date
- });
- if(error){alert(error.message);return;}
- document.getElementById("description").value="";
- document.getElementById("amount").value="";
- await loadData();
+ $("duesList").innerHTML=dues.map(x=>`
+ <tr><td>${esc(x.members?.name)}</td><td>${months[Number(x.month)]||x.month}</td>
+ <td>${x.year}</td><td>${money(x.amount)}</td>
+ <td>${x.paid?"জমা হয়েছে":"জমা হয়নি"}</td>
+ <td class="no-print"><button class="danger" onclick="deleteDue(${x.id})">মুছুন</button></td></tr>
+ `).join("")||"<tr><td colspan='6'>চাঁদার হিসাব নেই</td></tr>";
 }
 
 async function addMember(){
- if(!isAdmin)return;
- const name=document.getElementById("memberName").value.trim();
- if(!name){alert("সদস্যের নাম লিখুন।");return;}
- const {error}=await db.from("members").insert({name});
+ const name=$("memberName").value.trim();
+ if(!name){alert("সদস্যের নাম লিখুন");return;}
+ const {error}=await db.from("members").insert({
+  name,
+  father_name:$("fatherName").value.trim(),
+  phone:$("phone").value.trim(),
+  address:$("address").value.trim(),
+  join_date:$("joinDate").value||null
+ });
  if(error){alert(error.message);return;}
- document.getElementById("memberName").value="";
+ ["memberName","fatherName","phone","address","joinDate"].forEach(id=>$(id).value="");
+ await loadData();
+}
+
+async function editMember(id){
+ const m=members.find(x=>x.id===id);
+ if(!m)return;
+ const name=prompt("সদস্যের নাম",m.name);if(name===null)return;
+ const father_name=prompt("পিতার নাম",m.father_name||"");if(father_name===null)return;
+ const phone=prompt("মোবাইল নম্বর",m.phone||"");if(phone===null)return;
+ const address=prompt("ঠিকানা",m.address||"");if(address===null)return;
+ const {error}=await db.from("members").update({name,father_name,phone,address}).eq("id",id);
+ if(error){alert(error.message);return;}
+ await loadData();
+}
+
+async function addTransaction(){
+ const description=$("description").value.trim();
+ const amount=Number($("amount").value);
+ const transaction_date=$("date").value;
+ if(!description||amount<=0||!transaction_date){alert("সব তথ্য সঠিকভাবে দিন");return;}
+ const {error}=await db.from("transactions").insert({
+  transaction_type:$("type").value,description,amount,transaction_date
+ });
+ if(error){alert(error.message);return;}
+ $("description").value="";$("amount").value="";
  await loadData();
 }
 
 async function addDue(){
- if(!isAdmin)return;
- const member_id=Number(document.getElementById("dueMember").value);
- const month=Number(document.getElementById("dueMonth").value);
- const year=Number(document.getElementById("dueYear").value);
- const amount=Number(document.getElementById("dueAmount").value);
- const paid=document.getElementById("duePaid").value==="true";
- if(!member_id||!year||amount<0){alert("সব তথ্য সঠিকভাবে দিন।");return;}
+ const member_id=Number($("dueMember").value);
+ const month=Number($("dueMonth").value);
+ const year=Number($("dueYear").value);
+ const amount=Number($("dueAmount").value);
+ const paid=$("duePaid").value==="true";
+ if(!member_id||!year||amount<0){alert("সব তথ্য সঠিকভাবে দিন");return;}
  const {error}=await db.from("monthly_dues").insert({member_id,month,year,amount,paid});
  if(error){alert(error.message);return;}
- document.getElementById("dueAmount").value="";
+ $("dueAmount").value="";
  await loadData();
 }
 
 async function deleteTransaction(id){
- if(!isAdmin||!confirm("এই হিসাব মুছে ফেলবেন?"))return;
+ if(!confirm("হিসাবটি মুছবেন?"))return;
  const {error}=await db.from("transactions").delete().eq("id",id);
  if(error){alert(error.message);return;}
  await loadData();
 }
-
 async function deleteMember(id){
- if(!isAdmin||!confirm("এই সদস্য ও তার চাঁদার হিসাব মুছে ফেলবেন?"))return;
+ if(!confirm("সদস্যটি মুছবেন?"))return;
  const {error}=await db.from("members").delete().eq("id",id);
  if(error){alert(error.message);return;}
  await loadData();
 }
-
 async function deleteDue(id){
- if(!isAdmin||!confirm("এই চাঁদার হিসাব মুছে ফেলবেন?"))return;
+ if(!confirm("চাঁদার হিসাব মুছবেন?"))return;
  const {error}=await db.from("monthly_dues").delete().eq("id",id);
  if(error){alert(error.message);return;}
  await loadData();
 }
+async function logout(){
+ await db.auth.signOut();
+ isAdmin=false;
+ $("app").classList.add("hidden");
+ $("loginSection").classList.remove("hidden");
+}
 
-db.auth.onAuthStateChange((event, session)=>{
-  if(event==="SIGNED_IN" || event==="INITIAL_SESSION" || event==="SIGNED_OUT" || event==="TOKEN_REFRESHED"){
-    checkAdmin(session?.user || null);
-    loadData();
-  }
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN"||event==="INITIAL_SESSION"||event==="SIGNED_OUT"||event==="TOKEN_REFRESHED"){
+  setTimeout(()=>checkSession(session?.user||null),0);
+ }
 });
 
-db.channel("accounting-updates")
- .on("postgres_changes",{event:"*",schema:"public",table:"transactions"},loadData)
- .on("postgres_changes",{event:"*",schema:"public",table:"members"},loadData)
- .on("postgres_changes",{event:"*",schema:"public",table:"monthly_dues"},loadData)
- .subscribe();
-
-document.getElementById("date").value=new Date().toISOString().slice(0,10);
-document.getElementById("dueYear").value=new Date().getFullYear();
+$("date").value=new Date().toISOString().slice(0,10);
+$("joinDate").value=new Date().toISOString().slice(0,10);
+$("dueYear").value=new Date().getFullYear();
 
 (async()=>{
- const {data:{session}} = await db.auth.getSession();
- const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
- if(session && hash.get("type") === "recovery"){
-  await showPasswordReset();
- }else{
-  (async()=>{
  const {data:{session}}=await db.auth.getSession();
- await checkAdmin(session?.user || null);
- await loadData();
+ await checkSession(session?.user||null);
 })();
 </script>
 </body>
