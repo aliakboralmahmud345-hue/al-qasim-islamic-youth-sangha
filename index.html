@@ -138,6 +138,14 @@ footer{text-align:center;padding:25px;color:#666}
 <button class="secondary" onclick="forgotPassword()">পাসওয়ার্ড ভুলে গেছেন?</button>
 </section>
 
+<section id="resetSection" class="hidden">
+<h2>নতুন পাসওয়ার্ড সেট করুন</h2>
+<div id="resetMessage"></div>
+<input type="password" id="newPassword" minlength="8" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)">
+<input type="password" id="confirmPassword" minlength="8" placeholder="আবার নতুন পাসওয়ার্ড লিখুন">
+<button onclick="updatePassword()">পাসওয়ার্ড পরিবর্তন করুন</button>
+</section>
+
 <section id="adminPanel" class="hidden">
 <h2>অ্যাডমিন প্যানেল</h2>
 <p id="adminStatus">আপনি অ্যাডমিন হিসেবে লগইন করেছেন।</p>
@@ -300,11 +308,35 @@ async function logout(){
 
 async function forgotPassword(){
  const email=document.getElementById("email").value.trim();
- if(!email){msg("আগে ইমেইল লিখুন।");return;}
- const {error}=await db.auth.resetPasswordForEmail(email,{
-  redirectTo:location.origin+location.pathname
- });
- msg(error?error.message:"পাসওয়ার্ড পরিবর্তনের লিংক ইমেইলে পাঠানো হয়েছে।");
+ if(!email){msg("আগে আপনার ইমেইল লিখুন।");return;}
+ const redirectUrl = "https://aliakbor345-hue.github.io/al-qasim-islamic-youth-sangha/";
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:redirectUrl});
+ msg(error ? "ইমেইল পাঠানো যায়নি: " + error.message :
+     "পাসওয়ার্ড পরিবর্তনের লিংক পাঠানো হয়েছে। Inbox ও Spam দেখুন।");
+}
+
+async function showPasswordReset(){
+ document.getElementById("loginSection").classList.add("hidden");
+ document.getElementById("adminPanel").classList.add("hidden");
+ document.getElementById("resetSection").classList.remove("hidden");
+}
+
+async function updatePassword(){
+ const password=document.getElementById("newPassword").value;
+ const confirmPassword=document.getElementById("confirmPassword").value;
+ const resetMessage=document.getElementById("resetMessage");
+ if(password.length < 8){resetMessage.textContent="পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।";return;}
+ if(password !== confirmPassword){resetMessage.textContent="দুটি পাসওয়ার্ড মিলছে না।";return;}
+ const {data:{user}, error:userError}=await db.auth.getUser();
+ if(userError || !user){resetMessage.textContent="রিসেট লিংকটি মেয়াদোত্তীর্ণ বা অবৈধ। আবার নতুন লিংক নিন।";return;}
+ const {error}=await db.auth.updateUser({password});
+ if(error){resetMessage.textContent="পাসওয়ার্ড পরিবর্তন হয়নি: " + error.message;return;}
+ resetMessage.textContent="পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।";
+ document.getElementById("newPassword").value="";
+ document.getElementById("confirmPassword").value="";
+ await db.auth.signOut();
+ document.getElementById("resetSection").classList.add("hidden");
+ document.getElementById("loginSection").classList.remove("hidden");
 }
 
 async function addTransaction(){
@@ -368,9 +400,14 @@ async function deleteDue(id){
  await loadData();
 }
 
-db.auth.onAuthStateChange(async()=>{
- await checkAdmin();
- await loadData();
+db.auth.onAuthStateChange((event, session)=>{
+ if(event === "PASSWORD_RECOVERY"){
+  showPasswordReset();
+  return;
+ }
+ if(["SIGNED_IN","INITIAL_SESSION","SIGNED_OUT","TOKEN_REFRESHED"].includes(event)){
+  Promise.resolve().then(async()=>{await checkAdmin(); await loadData();});
+ }
 });
 
 db.channel("accounting-updates")
@@ -383,8 +420,14 @@ document.getElementById("date").value=new Date().toISOString().slice(0,10);
 document.getElementById("dueYear").value=new Date().getFullYear();
 
 (async()=>{
- await checkAdmin();
- await loadData();
+ const {data:{session}} = await db.auth.getSession();
+ const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+ if(session && hash.get("type") === "recovery"){
+  await showPasswordReset();
+ }else{
+  await checkAdmin();
+  await loadData();
+ }
 })();
 </script>
 </body>
