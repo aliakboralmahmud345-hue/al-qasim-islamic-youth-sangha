@@ -430,11 +430,17 @@ table td {
 <select id="duePaid"><option value="true">জমা হয়েছে</option><option value="false">জমা হয়নি</option></select>
   <hr style="margin:20px 0;">
 
-<h3>একসঙ্গে অনেকের চাঁদা জমা</h3>
+<h3>চাঁদা প্রদানকারী সদস্য নির্বাচন</h3>
 
-<p>যারা চাঁদা দিয়েছে, তাদের নামের পাশে টিক দিন।</p>
+<details style="margin:15px 0;">
+  <summary style="cursor:pointer;padding:12px;background:#075b43;color:white;border-radius:8px;">
+    সদস্যদের নাম নির্বাচন করুন ▼
+  </summary>
 
-<div id="bulkDuesMembers"></div>
+  <div id="bulkDuesMembers"
+       style="background:white;padding:12px;border:1px solid #ddd;">
+  </div>
+</details>
 
 <button onclick="addBulkDues()">
   এক ক্লিকে সবার চাঁদা জমা করুন
