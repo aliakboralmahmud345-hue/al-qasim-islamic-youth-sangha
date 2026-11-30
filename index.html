@@ -755,6 +755,37 @@ async function addBulkDues() {
     alert("যারা চাঁদা দিয়েছে তাদের নামের পাশে টিক দিন");
     return;
   }
+
+  const dues = selected.map(box => ({
+    member_id: Number(box.value),
+    month,
+    year,
+    amount,
+    paid: true
+  }));
+
+  if (!confirm(selected.length + " জনের চাঁদা জমা করবেন?")) {
+    return;
+  }
+
+  const { error } = await db
+    .from("monthly_dues")
+    .insert(dues);
+
+  if (error) {
+    alert("চাঁদা জমা হয়নি: " + error.message);
+    return;
+  }
+
+  document.querySelectorAll(".bulkDueMember:checked")
+    .forEach(box => box.checked = false);
+
+  $("dueAmount").value = "";
+
+  await loadData();
+
+  alert("সফলভাবে " + selected.length + " জনের চাঁদা জমা হয়েছে!");
+}
 function generateDuesMonthlyReport() {
   const selectedMonth = $("duesReportMonth").value;
 
@@ -858,37 +889,6 @@ function generateDuesYearlyReport() {
     </table>
   `;
 }
-  const dues = selected.map(box => ({
-    member_id: Number(box.value),
-    month,
-    year,
-    amount,
-    paid: true
-  }));
-
-  if (!confirm(selected.length + " জনের চাঁদা জমা করবেন?")) {
-    return;
-  }
-
-  const { error } = await db
-    .from("monthly_dues")
-    .insert(dues);
-
-  if (error) {
-    alert("চাঁদা জমা হয়নি: " + error.message);
-    return;
-  }
-
-  document.querySelectorAll(".bulkDueMember:checked")
-    .forEach(box => box.checked = false);
-
-  $("dueAmount").value = "";
-
-  await loadData();
-
-  alert("সফলভাবে " + selected.length + " জনের চাঁদা জমা হয়েছে!");
-}
-
 async function deleteTransaction(id){
  if(!confirm("হিসাবটি মুছবেন?"))return;
  const {error}=await db.from("transactions").delete().eq("id",id);
