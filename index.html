@@ -101,6 +101,13 @@ body {
     padding: 12px;
   }
 }
+ .view-page {
+  display: none;
+}
+
+.view-page.active {
+  display: block;
+}
 </style>
 </head>
 <body>
@@ -128,11 +135,11 @@ body {
 <h3>হিসাব মেনু</h3>
 
 <button onclick="goTo('dashboard')">ড্যাশবোর্ড</button>
-<button onclick="goTo('memberForm')">সদস্য যোগ</button>
-<button onclick="goTo('accountForm')">হিসাব যোগ</button>
-<button onclick="goTo('memberTable')">সদস্য তালিকা</button>
-<button onclick="goTo('duesForm')">চাঁদার হিসাব</button>
-<button onclick="goTo('transactionTable')">আয়-ব্যয়ের তালিকা</button>
+<button goTo('memberForm')="goTo('memberForm')">সদস্য যোগ</button>
+<button goTo('accountForm')="goTo('accountForm')">হিসাব যোগ</button>
+<button goTo('memberTable')="goTo('memberTable')">সদস্য তালিকা</button>
+<button goTo('duesForm')="goTo('duesForm')">চাঁদার হিসাব</button>
+<button goTo('transactionTable')="goTo('transactionTable')">আয়-ব্যয়ের তালিকা</button>
 
 </aside>
 
@@ -146,6 +153,7 @@ body {
 
 <div class="no-print">
 <section id="adminPanel">
+ <div class="view-page" id="memberFormPage">
 <h2 id="memberForm">নতুন সদস্য যোগ করুন</h2>
 <div class="grid">
 <input id="memberName" placeholder="সদস্যের নাম">
@@ -156,8 +164,10 @@ body {
 </div>
 <button onclick="addMember()">সদস্য যোগ করুন</button>
 
-<hr>
-<h2 id="accountForm">নতুন জমা বা খরচ যোগ করুন</h2>
+</div>
+ <hr>
+ <div class="view-page" id="accountFormPage">
+  <h2 id="accountForm">নতুন জমা বা খরচ যোগ করুন</h2>
 <div class="grid">
 <select id="type">
 <option value="income">জমা / আয়</option>
@@ -168,8 +178,9 @@ body {
 <input id="date" type="date">
 </div>
 <button onclick="addTransaction()">হিসাব যোগ করুন</button>
-
+</div>
 <hr>
+ <div class="view-page" id="duesFormPage">
 <h2 id="duesForm">মাসিক চাঁদা যোগ করুন</h2>
 <div class="grid">
 <select id="dueMember"></select>
@@ -186,36 +197,38 @@ body {
 </div>
 <select id="duePaid"><option value="true">জমা হয়েছে</option><option value="false">জমা হয়নি</option></select>
 <button onclick="addDue()">চাঁদার হিসাব যোগ করুন</button>
-</section>
 </div>
 
 <section>
-<h2 id="transactionTable">আয়-ব্যয়ের হিসাব</h2>
+<div class="view-page" id="transactionTablePage">
+ <h2 id="transactionTable">আয়-ব্যয়ের হিসাব</h2>
 <div class="tablewrap">
 <table>
 <thead><tr><th>তারিখ</th><th>বিবরণ</th><th>ধরন</th><th>টাকা</th><th class="no-print">কাজ</th></tr></thead>
 <tbody id="transactionList"></tbody>
 </table>
 </div>
-</section>
-
-<section>
-<h2 id="memberTable">সদস্যদের তালিকা</h2>
-<div class="tablewrap">
-<table>
-<thead><tr><th>নাম</th><th>পিতার নাম</th><th>মোবাইল</th><th>ঠিকানা</th><th>যোগদানের তারিখ</th><th class="no-print">কাজ</th></tr></thead>
-<tbody id="memberList"></tbody>
-</table>
 </div>
 </section>
 
 <section>
+ <div class="view-page" id="memberTablePage">
+  <h2 id="memberTable">সদস্যদের তালিকা</h2>
+<tbody id="memberList"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section>
+<div class="view-page" id="duesTablePage">
 <h2>মাসিক চাঁদার হিসাব</h2>
 <div class="tablewrap">
 <table>
 <thead><tr><th>সদস্য</th><th>মাস</th><th>বছর</th><th>টাকা</th><th>অবস্থা</th><th class="no-print">কাজ</th></tr></thead>
 <tbody id="duesList"></tbody>
 </table>
+</div>
 </div>
 </section>
 
@@ -412,14 +425,15 @@ $("loginSection").classList.add("hidden");
 $("app").classList.remove("hidden");
 await loadData();
 })();
- function goTo(id) {
-  const element = document.getElementById(id);
+function goTo(id) {
+  document.querySelectorAll(".view-page").forEach(page => {
+    page.classList.remove("active");
+  });
 
-  if (element) {
-    element.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+  const selectedPage = document.getElementById(id + "Page");
+
+  if (selectedPage) {
+    selectedPage.classList.add("active");
   }
 }
 </script>
