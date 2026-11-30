@@ -422,6 +422,14 @@ table td {
 <section>
 <div class="view-page" id="memberTablePage">
 <h2 id="memberTable">সদস্যদের তালিকা</h2>
+ <div class="no-print" style="margin:15px 0;">
+  <button onclick="printSection('memberTablePage')">
+    🖨️ প্রিন্ট করুন
+  </button>
+  <button onclick="downloadPDF('memberTablePage','সদস্য তালিকা')">
+    📄 PDF ডাউনলোড
+  </button>
+</div>
 <input type="text" id="memberSearch"
 placeholder="সদস্যের নাম লিখে খুঁজুন..."
 onkeyup="searchMembers()"
@@ -669,6 +677,67 @@ function searchMembers() {
     const name = row.cells[0]?.textContent.toLowerCase() || "";
     row.style.display = name.includes(filter) ? "" : "none";
   });
+}
+function printSection(id) {
+  const section = document.getElementById(id);
+
+  if (!section) {
+    alert("এই অংশটি পাওয়া যায়নি!");
+    return;
+  }
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    alert("পপআপ অনুমতি দিন, তারপর আবার চেষ্টা করুন।");
+    return;
+  }
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="bn">
+    <head>
+      <meta charset="UTF-8">
+      <title>আল ক্বাসিম ইসলামি যুব সংঘ</title>
+      ${document.head.innerHTML}
+      <style>
+        body {
+          font-family: Kalpurush, sans-serif !important;
+          padding: 20px;
+          background: white;
+        }
+        .no-print {
+          display: none !important;
+        }
+        table {
+          width: 100%;
+          border-collapse: collapse;
+        }
+        th, td {
+          border: 1px solid #333;
+          padding: 8px;
+        }
+      </style>
+    </head>
+    <body>
+      <h2 style="text-align:center;">আল ক্বাসিম ইসলামি যুব সংঘ</h2>
+      <p style="text-align:center;">বরইকান্দি, সালুটিকর বাজার, সদর, সিলেট।</p>
+      <h3 style="text-align:center;">সদস্যদের তালিকা</h3>
+      <p>তারিখ: ${new Date().toLocaleDateString("bn-BD")}</p>
+      ${section.innerHTML}
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+  printWindow.onload = function () {
+    printWindow.focus();
+    printWindow.print();
+  };
+}
+
+function downloadPDF(id, title) {
+  printSection(id);
 }
 </script>
 </body>
