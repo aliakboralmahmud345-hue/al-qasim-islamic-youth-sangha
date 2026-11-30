@@ -479,7 +479,15 @@ style="width:100%; margin-bottom:15px;">
     📄 PDF ডাউনলোড
   </button>
 </div>
-<div class="tablewrap">
+<div class="no-print" style="margin:20px 0; padding:15px; background:#fff; border-radius:12px;">
+  <h3>মাসভিত্তিক আয়-ব্যয়ের রিপোর্ট</h3>
+  <label>মাস নির্বাচন করুন:</label>
+  <input type="month" id="reportMonth">
+  <button onclick="generateMonthlyReport()">রিপোর্ট দেখুন</button>
+</div>
+
+<div id="monthlyReportArea"></div>
+ <div class="tablewrap">
 <table>
 <thead><tr><th>সদস্য</th><th>মাস</th><th>বছর</th><th>টাকা</th><th>অবস্থা</th><th class="no-print">কাজ</th></tr></thead>
 <tbody id="duesList"></tbody>
