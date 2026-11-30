@@ -353,7 +353,15 @@ table td {
  <button class="mobile-menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">
 ☰ মেনু
 </button>
-<div class="cards" id="dashboard">
+<div class="no-print" style="margin:15px 0;">
+  <button onclick="printSection('dashboard')">
+    🖨️ প্রিন্ট করুন
+  </button>
+  <button onclick="downloadPDF('dashboard','ড্যাশবোর্ড রিপোর্ট')">
+    📄 PDF ডাউনলোড
+  </button>
+</div>
+ <div class="cards" id="dashboard">
 <div class="card"><h3>মোট জমা</h3><div class="amount" id="income">৳ ০</div></div>
 <div class="card"><h3>মোট খরচ</h3><div class="amount" id="expense">৳ ০</div></div>
 <div class="card"><h3>অবশিষ্ট টাকা</h3><div class="amount" id="balance">৳ ০</div></div>
