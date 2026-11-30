@@ -769,6 +769,63 @@ function printSection(id) {
 function downloadPDF(id, title) {
   printSection(id);
 }
+function generateMonthlyReport() {
+  const month = $("reportMonth").value;
+
+  if (!month) {
+    alert("আগে মাস নির্বাচন করুন");
+    return;
+  }
+
+  const selected = transactions.filter(x =>
+    String(x.transaction_date).startsWith(month)
+  );
+
+  const totalIncome = selected
+    .filter(x => x.transaction_type === "income")
+    .reduce((sum, x) => sum + Number(x.amount || 0), 0);
+
+  const totalExpense = selected
+    .filter(x => x.transaction_type !== "income")
+    .reduce((sum, x) => sum + Number(x.amount || 0), 0);
+
+  const balance = totalIncome - totalExpense;
+
+  $("monthlyReportArea").innerHTML = `
+    <div style="background:white;padding:20px;border-radius:12px;margin:15px 0;">
+      <h3>মাসিক আয়-ব্যয়ের রিপোর্ট: ${month}</h3>
+      <p>মোট আয়: ${money(totalIncome)}</p>
+      <p>মোট খরচ: ${money(totalExpense)}</p>
+      <p>অবশিষ্ট টাকা: ${money(balance)}</p>
+      <h4>বিস্তারিত হিসাব</h4>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>তারিখ</th>
+              <th>বিবরণ</th>
+              <th>ধরন</th>
+              <th>টাকা</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${selected.map(x => `
+              <tr>
+                <td>${esc(x.transaction_date)}</td>
+                <td>${esc(x.description)}</td>
+                <td>${x.transaction_type === "income" ? "জমা" : "খরচ"}</td>
+                <td>${money(x.amount)}</td>
+              </tr>
+            `).join("") || "<tr><td colspan='4'>এই মাসে কোনো হিসাব নেই</td></tr>"}
+          </tbody>
+        </table>
+      </div>
+      <button class="no-print" onclick="printSection('monthlyReportArea')">
+        🖨️ রিপোর্ট প্রিন্ট / PDF
+      </button>
+    </div>
+  `;
+}
 </script>
 </body>
 </html>
