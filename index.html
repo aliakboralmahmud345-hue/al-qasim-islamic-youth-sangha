@@ -786,6 +786,7 @@ async function addBulkDues() {
 
   alert("সফলভাবে " + selected.length + " জনের চাঁদা জমা হয়েছে!");
 }
+
 function generateDuesMonthlyReport() {
   const selectedMonth = $("duesReportMonth").value;
 
@@ -796,24 +797,47 @@ function generateDuesMonthlyReport() {
 
   const [year, month] = selectedMonth.split("-").map(Number);
 
-  const selected = dues.filter(x =>
-    Number(x.year) === year &&
-    Number(x.month) === month
-  );
+  // সকল সদস্যের হিসাব তৈরি
+  const reportRows = members.map(member => {
 
-  const paid = selected.filter(x => x.paid === true || x.paid === "true");
-const unpaid = selected.filter(x => x.paid === false || x.paid === "false");
+    const due = dues.find(x =>
+      String(x.member_id) === String(member.id) &&
+      Number(x.year) === year &&
+      Number(x.month) === month
+    );
+
+    const isPaid = due &&
+      (due.paid === true || due.paid === "true");
+
+    return {
+      name: member.name,
+      amount: due && due.amount != null
+        ? Number(due.amount)
+        : 50,
+      paid: !!isPaid
+    };
+  });
+
+  const paid = reportRows.filter(x => x.paid);
+  const unpaid = reportRows.filter(x => !x.paid);
 
   const total = paid.reduce(
-    (sum, x) => sum + Number(x.amount || 0), 0
+    (sum, x) => sum + x.amount, 0
+  );
+
+  const totalUnpaid = unpaid.reduce(
+    (sum, x) => sum + x.amount, 0
   );
 
   $("duesMonthlyReportArea").innerHTML = `
     <div>
       <h3>মাসিক চাঁদার রিপোর্ট: ${selectedMonth}</h3>
+
+      <p>মোট সদস্য: ${reportRows.length} জন</p>
       <p>মোট জমা: ${money(total)}</p>
       <p>চাঁদা জমা দিয়েছেন: ${paid.length} জন</p>
       <p>চাঁদা জমা হয়নি: ${unpaid.length} জন</p>
+      <p>মোট বকেয়া: ${money(totalUnpaid)}</p>
 
       <button class="no-print"
         onclick="printSection('duesMonthlyReportArea')">
@@ -821,18 +845,28 @@ const unpaid = selected.filter(x => x.paid === false || x.paid === "false");
       </button>
 
       <h4>বিস্তারিত হিসাব</h4>
+
       <table>
         <thead>
-          <tr><th>সদস্য</th><th>টাকা</th><th>অবস্থা</th></tr>
+          <tr>
+            <th>ক্রমিক</th>
+            <th>সদস্য</th>
+            <th>টাকা</th>
+            <th>অবস্থা</th>
+          </tr>
         </thead>
+
         <tbody>
-          ${selected.map(x => `
+          ${reportRows.map((x, i) => `
             <tr>
-              <td>${esc(x.members?.name || "নাম পাওয়া যায়নি")}</td>
+              <td>${i + 1}</td>
+              <td>${esc(x.name || "নাম পাওয়া যায়নি")}</td>
               <td>${money(x.amount)}</td>
-              <td>${x.paid ? "জমা হয়েছে" : "জমা হয়নি"}</td>
+              <td style="color:${x.paid ? 'green' : 'red'}">
+                ${x.paid ? "জমা হয়েছে" : "বকেয়া"}
+              </td>
             </tr>
-          `).join("") || "<tr><td colspan='3'>কোনো হিসাব নেই</td></tr>"}
+          `).join("")}
         </tbody>
       </table>
     </div>
