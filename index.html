@@ -854,6 +854,51 @@ function generateMonthlyReport() {
     </div>
   `;
 }
+async function addBulkMembers() {
+  const text = $("bulkMembers").value.trim();
+
+  if (!text) {
+    alert("আগে সদস্যদের তথ্য পেস্ট করুন");
+    return;
+  }
+
+  const rows = text.split(/\r?\n/).filter(row => row.trim());
+
+  const newMembers = rows.map(row => {
+    const columns = row.split("\t");
+
+    return {
+      name: (columns[0] || "").trim(),
+      father_name: (columns[1] || "").trim(),
+      phone: (columns[2] || "").trim(),
+      address: (columns[3] || "").trim(),
+      join_date: null
+    };
+  });
+
+  if (newMembers.some(member => !member.name)) {
+    alert("প্রতিটি সারিতে সদস্যের নাম থাকতে হবে");
+    return;
+  }
+
+  if (!confirm(newMembers.length + " জন সদস্য যোগ করবেন?")) {
+    return;
+  }
+
+  const { error } = await db
+    .from("members")
+    .insert(newMembers);
+
+  if (error) {
+    alert("সদস্য যোগ হয়নি: " + error.message);
+    return;
+  }
+
+  $("bulkMembers").value = "";
+  await loadData();
+
+  alert(newMembers.length + " জন সদস্য সফলভাবে যোগ হয়েছে!");
+}
 </script>
 </body>
 </html>
