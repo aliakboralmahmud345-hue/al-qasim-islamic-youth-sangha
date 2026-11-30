@@ -380,6 +380,22 @@ table td {
 <input id="joinDate" type="date">
 </div>
 <button onclick="addMember()">সদস্য যোগ করুন</button>
+  <hr style="margin:20px 0;">
+
+<h3>একসঙ্গে অনেক সদস্য যোগ করুন</h3>
+
+<p>Google Sheets থেকে নাম, পিতার নাম, মোবাইল ও ঠিকানা কপি করে এখানে পেস্ট করুন।</p>
+
+<textarea
+  id="bulkMembers"
+  rows="8"
+  placeholder="নাম    পিতার নাম    মোবাইল    ঠিকানা"
+  style="width:100%; padding:12px; margin:10px 0;"
+></textarea>
+
+<button onclick="addBulkMembers()">
+  একসঙ্গে সব সদস্য যোগ করুন
+</button>
 
 </div>
  <hr>
