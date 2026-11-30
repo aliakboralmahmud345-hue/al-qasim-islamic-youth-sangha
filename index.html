@@ -610,6 +610,11 @@ function render(){
   if(x.transaction_type==="income")income+=Number(x.amount);
   else expense+=Number(x.amount);
  });
+ dues.forEach(x=>{
+  if(x.paid){
+    income += Number(x.amount || 0);
+  }
+});
  $("income").textContent=money(income);
  $("expense").textContent=money(expense);
  $("balance").textContent=money(income-expense);
@@ -630,10 +635,6 @@ function render(){
  <td class="no-print"><button class="secondary" onclick="editMember(${x.id})">সম্পাদনা</button>
  <button class="danger" onclick="deleteMember(${x.id})">মুছুন</button></td></tr>
  `).join("")||"<tr><td colspan='6'>কোনো সদস্য নেই</td></tr>";
-
- $("dueMember").innerHTML=members.map(x=>
- `<option value="${x.id}">${esc(x.name)}</option>`).join("");
-
  $("duesList").innerHTML=dues.map(x=>`
  <tr><td>${esc(x.members?.name)}</td><td>${months[Number(x.month)]||x.month}</td>
  <td>${x.year}</td><td>${money(x.amount)}</td>
