@@ -122,7 +122,22 @@ body {
 </div>
 
 <div id="app" class="hidden">
-<div class="cards">
+ <div class="dashboard-layout">
+
+<aside class="sidebar">
+<h3>হিসাব মেনু</h3>
+
+<button onclick="goTo('dashboard')">ড্যাশবোর্ড</button>
+<button onclick="goTo('memberForm')">সদস্য যোগ</button>
+<button onclick="goTo('accountForm')">হিসাব যোগ</button>
+<button onclick="goTo('memberTable')">সদস্য তালিকা</button>
+<button onclick="goTo('duesForm')">চাঁদার হিসাব</button>
+<button onclick="goTo('transactionTable')">আয়-ব্যয়ের তালিকা</button>
+
+</aside>
+
+<main class="main-content">
+<div class="cards" id="dashboard">
 <div class="card"><h3>মোট জমা</h3><div class="amount" id="income">৳ ০</div></div>
 <div class="card"><h3>মোট খরচ</h3><div class="amount" id="expense">৳ ০</div></div>
 <div class="card"><h3>অবশিষ্ট টাকা</h3><div class="amount" id="balance">৳ ০</div></div>
@@ -131,7 +146,7 @@ body {
 
 <div class="no-print">
 <section id="adminPanel">
-<h2>নতুন সদস্য যোগ করুন</h2>
+<h2 id="memberForm">নতুন সদস্য যোগ করুন</h2>
 <div class="grid">
 <input id="memberName" placeholder="সদস্যের নাম">
 <input id="fatherName" placeholder="পিতার নাম">
@@ -142,7 +157,7 @@ body {
 <button onclick="addMember()">সদস্য যোগ করুন</button>
 
 <hr>
-<h2>নতুন জমা বা খরচ যোগ করুন</h2>
+<h2 id="accountForm">নতুন জমা বা খরচ যোগ করুন</h2>
 <div class="grid">
 <select id="type">
 <option value="income">জমা / আয়</option>
@@ -155,7 +170,7 @@ body {
 <button onclick="addTransaction()">হিসাব যোগ করুন</button>
 
 <hr>
-<h2>মাসিক চাঁদা যোগ করুন</h2>
+<h2 id="duesForm">মাসিক চাঁদা যোগ করুন</h2>
 <div class="grid">
 <select id="dueMember"></select>
 <select id="dueMonth">
@@ -175,7 +190,7 @@ body {
 </div>
 
 <section>
-<h2>আয়-ব্যয়ের হিসাব</h2>
+<h2 id="transactionTable">আয়-ব্যয়ের হিসাব</h2>
 <div class="tablewrap">
 <table>
 <thead><tr><th>তারিখ</th><th>বিবরণ</th><th>ধরন</th><th>টাকা</th><th class="no-print">কাজ</th></tr></thead>
@@ -185,7 +200,7 @@ body {
 </section>
 
 <section>
-<h2>সদস্যদের তালিকা</h2>
+<h2 id="memberTable">সদস্যদের তালিকা</h2>
 <div class="tablewrap">
 <table>
 <thead><tr><th>নাম</th><th>পিতার নাম</th><th>মোবাইল</th><th>ঠিকানা</th><th>যোগদানের তারিখ</th><th class="no-print">কাজ</th></tr></thead>
@@ -397,6 +412,16 @@ $("loginSection").classList.add("hidden");
 $("app").classList.remove("hidden");
 await loadData();
 })();
+ function goTo(id) {
+  const element = document.getElementById(id);
+
+  if (element) {
+    element.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+}
 </script>
 </body>
 </html>
