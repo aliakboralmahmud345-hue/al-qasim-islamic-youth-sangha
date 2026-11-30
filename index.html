@@ -411,10 +411,6 @@ table td {
 <section>
 <div class="view-page" id="transactionTablePage">
  <h2 id="transactionTable">আয়-ব্যয়ের হিসাব</h2>
-<input type="text" id="memberSearch"
-placeholder="সদস্যের নাম লিখে খুঁজুন..."
-onkeyup="searchMembers()"
-style="width:100%; margin-bottom:15px;">
  <div class="tablewrap">
 <table>
 <thead><tr><th>তারিখ</th><th>বিবরণ</th><th>ধরন</th><th>টাকা</th><th class="no-print">কাজ</th></tr></thead>
@@ -426,8 +422,11 @@ style="width:100%; margin-bottom:15px;">
 <section>
 <div class="view-page" id="memberTablePage">
 <h2 id="memberTable">সদস্যদের তালিকা</h2>
-
-<div class="tablewrap">
+<input type="text" id="memberSearch"
+placeholder="সদস্যের নাম লিখে খুঁজুন..."
+onkeyup="searchMembers()"
+style="width:100%; margin-bottom:15px;">
+ <div class="tablewrap">
 <table>
 <thead>
 <tr>
