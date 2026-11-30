@@ -770,8 +770,8 @@ function generateDuesMonthlyReport() {
     Number(x.month) === month
   );
 
-  const paid = selected.filter(x => x.paid);
-  const unpaid = selected.filter(x => !x.paid);
+  const paid = selected.filter(x => x.paid === true || x.paid === "true");
+const unpaid = selected.filter(x => x.paid === false || x.paid === "false");
 
   const total = paid.reduce(
     (sum, x) => sum + Number(x.amount || 0), 0
@@ -823,7 +823,7 @@ function generateDuesYearlyReport() {
   const rows = Array.from({length: 12}, (_, i) => {
     const month = i + 1;
     const monthly = selected.filter(x =>
-      Number(x.month) === month && x.paid
+      Number(x.month) === month && (x.paid === true || x.paid === "true")
     );
 
     const amount = monthly.reduce(
