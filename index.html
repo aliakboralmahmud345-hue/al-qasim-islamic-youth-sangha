@@ -108,6 +108,62 @@ body {
 .view-page.active {
   display: block !important;
 }
+/* মোবাইল মেনু বাটন */
+.mobile-menu-btn {
+  display: none;
+  background: #075b43;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+/* কম্পিউটার ও মোবাইলের সাধারণ ডিজাইন */
+.sidebar {
+  flex-shrink: 0;
+}
+
+.main-content {
+  min-width: 0;
+}
+
+.tablewrap {
+  overflow-x: auto;
+}
+
+/* মোবাইল ডিজাইন */
+@media (max-width: 700px) {
+  .mobile-menu-btn {
+    display: block;
+  }
+
+  .dashboard-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar {
+    display: none;
+    width: 100%;
+  }
+
+  .sidebar.open {
+    display: block;
+  }
+
+  .main-content {
+    width: 100%;
+    padding: 10px;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  table {
+    min-width: 600px;
+  }
+}
 </style>
 </head>
 <body>
@@ -145,6 +201,9 @@ body {
 </aside>
 
 <main class="main-content">
+ <button class="mobile-menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">
+☰ মেনু
+</button>
 <div class="cards" id="dashboard">
 <div class="card"><h3>মোট জমা</h3><div class="amount" id="income">৳ ০</div></div>
 <div class="card"><h3>মোট খরচ</h3><div class="amount" id="expense">৳ ০</div></div>
