@@ -411,6 +411,14 @@ table td {
 <section>
 <div class="view-page" id="transactionTablePage">
  <h2 id="transactionTable">আয়-ব্যয়ের হিসাব</h2>
+ <div class="no-print" style="margin:15px 0;">
+  <button onclick="printSection('transactionTablePage')">
+    🖨️ প্রিন্ট করুন
+  </button>
+  <button onclick="downloadPDF('transactionTablePage','আয়-ব্যয়ের হিসাব')">
+    📄 PDF ডাউনলোড
+  </button>
+</div>
  <div class="tablewrap">
 <table>
 <thead><tr><th>তারিখ</th><th>বিবরণ</th><th>ধরন</th><th>টাকা</th><th class="no-print">কাজ</th></tr></thead>
