@@ -344,9 +344,12 @@ table td {
 <button onclick="goTo('accountForm')">হিসাব যোগ</button>
 <button onclick="goTo('memberTable')">সদস্য তালিকা</button>
 <button onclick="goTo('duesForm')">চাঁদার হিসাব</button>
- <button onclick="goTo('duesTable')">মাসিক চাঁদার তালিকা</button>
+ <button onclick="goTo('duesTable')">মাসিক চাঁদার হিসাব</button>
 <button onclick="goTo('transactionTable')">আয়-ব্যয়ের তালিকা</button>
-<button onclick="goTo('monthlyReport')">মাসিক রিপোর্ট</button>
+<button onclick="goTo('monthlyReport')">মাসিক আয়-ব্যয়ের রিপোর্ট</button>
+ <button onclick="goTo('duesMonthlyReport')">মাসিক চাঁদার রিপোর্ট</button>
+
+<button onclick="goTo('duesYearlyReport')">বার্ষিক চাঁদার রিপোর্ট</button>
 </aside>
 
 <main class="main-content">
@@ -538,7 +541,32 @@ style="width:100%; margin-bottom:15px;">
 </div>
 </div>
 </section>
+<!-- মাসিক চাঁদার রিপোর্ট -->
+<section>
+<div class="view-page" id="duesMonthlyReportPage">
+  <h2>মাসিক চাঁদার রিপোর্ট</h2>
 
+  <label>মাস নির্বাচন করুন:</label>
+  <input type="month" id="duesReportMonth">
+
+  <button onclick="generateDuesMonthlyReport()">রিপোর্ট দেখুন</button>
+
+  <div id="duesMonthlyReportArea"></div>
+</div>
+</section>
+
+<!-- বার্ষিক চাঁদার রিপোর্ট -->
+<section>
+<div class="view-page" id="duesYearlyReportPage">
+  <h2>বার্ষিক চাঁদার রিপোর্ট</h2>
+
+  <input type="number" id="duesReportYear" placeholder="বছর">
+
+  <button onclick="generateDuesYearlyReport()">রিপোর্ট দেখুন</button>
+
+  <div id="duesYearlyReportArea"></div>
+</div>
+</section>
 
 <button class="secondary" onclick="loadData()">হিসাব রিফ্রেশ</button>
 
@@ -727,7 +755,109 @@ async function addBulkDues() {
     alert("যারা চাঁদা দিয়েছে তাদের নামের পাশে টিক দিন");
     return;
   }
+function generateDuesMonthlyReport() {
+  const selectedMonth = $("duesReportMonth").value;
 
+  if (!selectedMonth) {
+    alert("আগে মাস নির্বাচন করুন");
+    return;
+  }
+
+  const [year, month] = selectedMonth.split("-").map(Number);
+
+  const selected = dues.filter(x =>
+    Number(x.year) === year &&
+    Number(x.month) === month
+  );
+
+  const paid = selected.filter(x => x.paid);
+  const unpaid = selected.filter(x => !x.paid);
+
+  const total = paid.reduce(
+    (sum, x) => sum + Number(x.amount || 0), 0
+  );
+
+  $("duesMonthlyReportArea").innerHTML = `
+    <div>
+      <h3>মাসিক চাঁদার রিপোর্ট: ${selectedMonth}</h3>
+      <p>মোট জমা: ${money(total)}</p>
+      <p>চাঁদা জমা দিয়েছেন: ${paid.length} জন</p>
+      <p>চাঁদা জমা হয়নি: ${unpaid.length} জন</p>
+
+      <button class="no-print"
+        onclick="printSection('duesMonthlyReportArea')">
+        প্রিন্ট / PDF
+      </button>
+
+      <h4>বিস্তারিত হিসাব</h4>
+      <table>
+        <thead>
+          <tr><th>সদস্য</th><th>টাকা</th><th>অবস্থা</th></tr>
+        </thead>
+        <tbody>
+          ${selected.map(x => `
+            <tr>
+              <td>${esc(x.members?.name || "নাম পাওয়া যায়নি")}</td>
+              <td>${money(x.amount)}</td>
+              <td>${x.paid ? "জমা হয়েছে" : "জমা হয়নি"}</td>
+            </tr>
+          `).join("") || "<tr><td colspan='3'>কোনো হিসাব নেই</td></tr>"}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function generateDuesYearlyReport() {
+  const year = Number($("duesReportYear").value);
+
+  if (!year) {
+    alert("বছর লিখুন");
+    return;
+  }
+
+  const selected = dues.filter(x => Number(x.year) === year);
+
+  let total = 0;
+
+  const rows = Array.from({length: 12}, (_, i) => {
+    const month = i + 1;
+    const monthly = selected.filter(x =>
+      Number(x.month) === month && x.paid
+    );
+
+    const amount = monthly.reduce(
+      (sum, x) => sum + Number(x.amount || 0), 0
+    );
+
+    total += amount;
+
+    return `
+      <tr>
+        <td>${months[month] || month}</td>
+        <td>${monthly.length} জন</td>
+        <td>${money(amount)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  $("duesYearlyReportArea").innerHTML = `
+    <h3>${year} সালের বার্ষিক চাঁদার রিপোর্ট</h3>
+    <p>বছরের মোট চাঁদা: ${money(total)}</p>
+
+    <button class="no-print"
+      onclick="printSection('duesYearlyReportArea')">
+      প্রিন্ট / PDF
+    </button>
+
+    <table>
+      <thead>
+        <tr><th>মাস</th><th>চাঁদা দিয়েছেন</th><th>মোট টাকা</th></tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
   const dues = selected.map(box => ({
     member_id: Number(box.value),
     month,
